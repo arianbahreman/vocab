@@ -1,0 +1,3 @@
+interface:
+  display_name: "Planning Orchestrator"
+  short_description: "Synthesize independent perspectives into a plan"
