@@ -1,0 +1,8 @@
+-- Local seed hook, run by `supabase db reset` after migrations.
+--
+-- Intentionally empty: vocabulary seed data is owned by the application
+-- importer, not SQL. After `supabase start`, run:
+--
+--   npm run db:seed
+--
+-- which loads data/seed.v1.jsonl via scripts/seed.mjs (idempotent).

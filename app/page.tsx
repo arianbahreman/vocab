@@ -2,10 +2,13 @@ import { Suspense } from "react";
 import { isLocale } from "../src/features/vocabulary/shared/domain/locale.ts";
 import Link from "next/link";
 import { LibraryBrowser } from "./library-browser.tsx";
-import { libsqlClient } from "../src/features/vocabulary/shared/infrastructure/libsql/client.ts";
-import { LibsqlVocabularyRepository } from "../src/features/vocabulary/shared/infrastructure/libsql/vocabulary-repository.ts";
+import { getSupabaseClient } from "../src/features/vocabulary/shared/infrastructure/supabase/client.ts";
+import { SupabaseVocabularyRepository } from "../src/features/vocabulary/shared/infrastructure/supabase/vocabulary-repository.ts";
 
-const repository = new LibsqlVocabularyRepository(libsqlClient);
+// Lazily created (client is cached) so importing this module during a build
+// without Supabase env vars does not crash; the first data request throws a
+// clear error naming the missing variables.
+const getRepository = () => new SupabaseVocabularyRepository(getSupabaseClient());
 type PageSearchParams = Promise<{ locale?: string; type?: string; q?: string }>;
 
 export default function Home({ searchParams }: { searchParams: PageSearchParams }) {
@@ -43,7 +46,7 @@ async function LibrarySection({ searchParams }: { searchParams: PageSearchParams
   const locale = params.locale && isLocale(params.locale) ? params.locale : "en";
   const selectedType = ["all", "noun", "verb", "adjective", "phrase"].includes(params.type ?? "") ? params.type! : "all";
   const query = params.q?.trim().slice(0, 120) ?? "";
-  const forms = await repository.browseForms({
+  const forms = await getRepository().browseForms({
     locale,
     query: query || undefined,
   });
