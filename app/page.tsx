@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { isLocale } from "../src/features/vocabulary/shared/domain/locale.ts";
 import Link from "next/link";
 import { LibraryBrowser } from "./library-browser.tsx";
@@ -7,16 +8,7 @@ import { LibsqlVocabularyRepository } from "../src/features/vocabulary/shared/in
 const repository = new LibsqlVocabularyRepository(libsqlClient);
 type PageSearchParams = Promise<{ locale?: string; type?: string; q?: string }>;
 
-export default async function Home({ searchParams }: { searchParams: PageSearchParams }) {
-  const params = await searchParams;
-  const locale = params.locale && isLocale(params.locale) ? params.locale : "en";
-  const selectedType = ["all", "noun", "verb", "adjective", "phrase"].includes(params.type ?? "") ? params.type! : "all";
-  const query = params.q?.trim().slice(0, 120) ?? "";
-  const forms = await repository.browseForms({
-    locale,
-    query: query || undefined,
-  });
-
+export default function Home({ searchParams }: { searchParams: PageSearchParams }) {
   return (
     <main className="library-shell min-h-screen px-[17px] sm:px-7">
       <header className="topbar mx-auto flex w-full max-w-[1120px] items-center justify-between">
@@ -38,18 +30,47 @@ export default async function Home({ searchParams }: { searchParams: PageSearchP
           </div>
         </div>
 
-        <LibraryBrowser key={`${locale}:${selectedType}:${query}`} forms={forms} locale={locale} selectedType={selectedType} query={query} />
-
-        <footer className="page-footer">
-          <span>{localeName(locale)} collection</span>
-          <span>Read-only library</span>
-        </footer>
+        <Suspense fallback={<LibraryFallback />}>
+          <LibrarySection searchParams={searchParams} />
+        </Suspense>
       </section>
     </main>
+  );
+}
+
+async function LibrarySection({ searchParams }: { searchParams: PageSearchParams }) {
+  const params = await searchParams;
+  const locale = params.locale && isLocale(params.locale) ? params.locale : "en";
+  const selectedType = ["all", "noun", "verb", "adjective", "phrase"].includes(params.type ?? "") ? params.type! : "all";
+  const query = params.q?.trim().slice(0, 120) ?? "";
+  const forms = await repository.browseForms({
+    locale,
+    query: query || undefined,
+  });
+
+  return (
+    <>
+      <LibraryBrowser key={`${locale}:${selectedType}:${query}`} forms={forms} locale={locale} selectedType={selectedType} query={query} />
+
+      <footer className="page-footer">
+        <span>{localeName(locale)} collection</span>
+        <span>Read-only library</span>
+      </footer>
+    </>
+  );
+}
+
+function LibraryFallback() {
+  return (
+    <div className="library-browser" aria-busy="true" aria-label="Loading vocabulary">
+      <div className="empty-state">
+        <span className="empty-mark" aria-hidden="true">⌕</span>
+        <h3>Loading your vocabulary…</h3>
+      </div>
+    </div>
   );
 }
 
 function localeName(locale: string): string {
   return locale === "zh-Hans" ? "中文 · 简体" : locale === "fr" ? "Français" : "English";
 }
-
