@@ -17,6 +17,7 @@ import {
   Book,
   ChevronDown,
   Settings,
+  PenLine,
 } from "lucide-react"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
@@ -25,6 +26,7 @@ const mainNavLinks = [
   { href: "/vocabulary", label: "Vocabulary", icon: BookOpen },
   { href: "/books", label: "Books", icon: Book },
   { href: "/flashcards", label: "Flashcards", icon: GraduationCap },
+  { href: "/sentences", label: "Sentences", icon: PenLine },
 ]
 
 export default function Navbar() {

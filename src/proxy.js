@@ -9,6 +9,7 @@ const protectedPaths = [
   "/statistics",
   "/admin",
   "/books",
+  "/sentences",
 ]
 
 export async function proxy(request) {
