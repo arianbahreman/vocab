@@ -1,36 +1,21 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vocabulary
 
-## Getting Started
+Vocabulary storage uses libSQL for local SQLite development and Turso in deployed environments. Database code is server-only. Nouns, verbs, adjectives, and phrases are isolated under `src/features/{nouns,verbs,adjectives,phrases}`; shared form contracts and persistence live under `src/features/vocabulary`.
 
-First, run the development server:
+## Local setup
 
-```bash
+Use Node.js 22.7 or newer and npm.
+
+```sh
+npm install
+npm run db:setup
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+By default, the database is created at `data/vocabulary.db` and seeded from `data/seed.v1.jsonl`. Keep `.env.local` at the repository root. Set `DATABASE_URL=file:./data/vocabulary.db` to select a different local database file. Local development does not need Turso credentials.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Use `npm run db:migrate` to apply pending versioned SQL migrations and `npm run db:seed` to import the repeatable representative dataset. The importer uses stable concept keys and form IDs, so re-running it skips existing seed records.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Turso setup and operational process
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [docs/INFRASTRUCTURE.md](docs/INFRASTRUCTURE.md) for environment setup, migration release steps, and backup/restore readiness requirements. Do not treat production vocabulary as durable until backup retention and a restore rehearsal are configured for the selected Turso plan.
