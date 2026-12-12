@@ -1,0 +1,3 @@
+interface:
+  display_name: "Commit Changes"
+  short_description: "Group changes semantically and commit with Conventional Commit messages"
